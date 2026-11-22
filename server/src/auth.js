@@ -1,3 +1,4 @@
+const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const express = require("express");
 const User = require("./User");
@@ -42,6 +43,20 @@ router.post("/login", async (req, res) => {
       }
       const isValidLogin = await bcrypt.compare(password, user.passwordHash);
       if (isValidLogin) {
+        const token = jwt.sign(
+          { userID: user._id, role: user.role },
+          process.env.JWT_SECRET,
+          {
+            algorithm: "HS256",
+            expiresIn: "30m",
+          },
+        );
+        res.cookie("loginToken", token, {
+          httpOnly: true,
+          secure: process.env.NODE_ENV === "production",
+          sameSite: "strict",
+          maxAge: 30 * 60 * 1000,
+        });
         res.status(200).json({ message: "Logged in successfully." });
       } else {
         res.status(401).json({ message: "invalid username or password." });
