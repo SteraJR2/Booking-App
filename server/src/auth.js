@@ -7,10 +7,6 @@ const requireRole = require("./requireRole");
 
 const router = express.Router();
 
-router.get("/admintest", requireAuth, requireRole("admin"), (req, res) => {
-  return res.send(req.user);
-});
-
 router.post("/register", async (req, res) => {
   const username = req.body?.username;
   const password = req.body?.password;
@@ -75,4 +71,14 @@ router.post("/login", async (req, res) => {
     console.log(error);
   }
 });
+
+router.post("/logout", requireAuth, (_, res) => {
+  res.clearCookie("loginToken", {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  });
+  return res.status(200).json({ message: "Logged out." });
+});
+
 module.exports = router;
