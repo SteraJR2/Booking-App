@@ -3,8 +3,13 @@ const bcrypt = require("bcrypt");
 const express = require("express");
 const User = require("./User");
 const requireAuth = require("./requireAuth");
+const requireRole = require("./requireRole");
 
 const router = express.Router();
+
+router.get("/admintest", requireAuth, requireRole("admin"), (req, res) => {
+  return res.send(req.user);
+});
 
 router.post("/register", async (req, res) => {
   const username = req.body?.username;
