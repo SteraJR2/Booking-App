@@ -2,8 +2,13 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
 const express = require("express");
 const User = require("./User");
+const requireAuth = require("./requireAuth");
 
 const router = express.Router();
+
+router.get("/me", requireAuth, (req, res) => {
+  res.json(req.user);
+});
 
 router.post("/register", async (req, res) => {
   const username = req.body?.username;
