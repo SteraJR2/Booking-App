@@ -10,7 +10,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRouter);
 
-app.get("/health", (req, res) => {
+app.get("/health", (_, res) => {
   res.json({ status: "ok" });
 });
 

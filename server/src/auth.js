@@ -22,19 +22,22 @@ router.post("/register", async (req, res) => {
       res.status(400).json({ message: "username and password required." });
     }
   } catch (error) {
+    //in case of duplicate user
     if (error.code === 11000) {
       res.status(409).json({ message: "Username taken." });
     } else {
       res.status(500).json({ message: "Something went wrong." });
     }
-    console.log(error);
+    console.error(error);
   }
 });
 
 router.post("/login", async (req, res) => {
+  // added ? in case body is an empty object
   const username = req.body?.username;
   const password = req.body?.password;
   try {
+    // find user and compare given password with hashed password
     if (username && password) {
       const user = await User.findOne({ username: username }).select(
         "+passwordHash",
@@ -44,6 +47,7 @@ router.post("/login", async (req, res) => {
         return;
       }
       const isValidLogin = await bcrypt.compare(password, user.passwordHash);
+      //if the login is valid create a token and store it with a cookie in the browser.
       if (isValidLogin) {
         const token = jwt.sign(
           { userID: user._id, role: user.role },
